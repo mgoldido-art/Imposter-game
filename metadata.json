@@ -1,0 +1,6 @@
+{
+  "name": "IMPOSTER — Stealth Edition",
+  "description": "Pass-and-play social deduction party game with 6 modes, stealth role cards, smart fairness dealing, mutator twists, secret ballots, and awards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -4413,27 +4413,58 @@ function isIOSSafari() {
   return isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS/.test(ua);
 }
 
-function initPWAInstall() {
+let parentInstallAvailable = false;
+
+function syncInstallButtonVisibility() {
   const btn = document.getElementById('btn-install');
   if (!btn) return;
   if (isStandaloneMode()) {
     btn.style.display = 'none';
     return;
   }
-  if (isIOSSafari()) {
-    btn.style.display = 'inline-flex';
-  }
+  const canInstall = Boolean(deferredInstallPrompt || parentInstallAvailable || isIOSSafari());
+  btn.style.display = canInstall ? 'inline-flex' : 'none';
+}
+
+function initPWAInstall() {
+  const btn = document.getElementById('btn-install');
+  if (!btn) return;
+  syncInstallButtonVisibility();
+  if (isStandaloneMode()) return;
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    if (!isStandaloneMode()) btn.style.display = 'inline-flex';
+    syncInstallButtonVisibility();
   });
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
-    btn.style.display = 'none';
+    parentInstallAvailable = false;
+    syncInstallButtonVisibility();
     closeModal('modal-ios-install');
     showToast('IMPOSTER installed! Ready offline.', 'ok');
   });
+  if (window.parent && window.parent !== window) {
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.source !== window.parent) return;
+      const data = event.data;
+      if (!data || typeof data.type !== 'string') return;
+      if (data.type === 'imposter:pwa-state') {
+        parentInstallAvailable = Boolean(data.available);
+        syncInstallButtonVisibility();
+      } else if (data.type === 'imposter:pwa-installed') {
+        deferredInstallPrompt = null;
+        parentInstallAvailable = false;
+        syncInstallButtonVisibility();
+        closeModal('modal-ios-install');
+        showToast('IMPOSTER installed! Ready offline.', 'ok');
+      }
+    });
+    try {
+      window.parent.postMessage({ type: 'imposter:pwa-ready' }, window.location.origin);
+    } catch (e) {}
+  }
   try {
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
@@ -4446,12 +4477,17 @@ function triggerPWAInstall() {
     const promptEvt = deferredInstallPrompt;
     deferredInstallPrompt = null;
     promptEvt.prompt();
-    promptEvt.userChoice.then((choice) => {
-      const btn = document.getElementById('btn-install');
-      if (choice && choice.outcome === 'accepted' && btn) {
-        btn.style.display = 'none';
-      }
-    }).catch(() => {});
+    promptEvt.userChoice.then(() => {
+      syncInstallButtonVisibility();
+    }).catch(() => {
+      syncInstallButtonVisibility();
+    });
+    return;
+  }
+  if (parentInstallAvailable && window.parent && window.parent !== window) {
+    try {
+      window.parent.postMessage({ type: 'imposter:pwa-install' }, window.location.origin);
+    } catch (e) {}
     return;
   }
   if (isIOSSafari()) {

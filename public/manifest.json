@@ -3,7 +3,7 @@
   "name": "IMPOSTER — Stealth Edition",
   "short_name": "IMPOSTER",
   "description": "Pass-and-play social deduction party game with 6 modes, stealth role cards, smart fairness dealing, mutator twists, secret ballots, and awards.",
-  "start_url": "./",
+  "start_url": "./imposter_stealth_v12.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>IMPOSTER — Stealth Edition</title>
     <meta name="description" content="Pass-and-play social deduction party game with 6 modes, stealth role cards, smart fairness dealing, mutator twists, secret ballots, and awards." />
+    <meta name="theme-color" content="#07080c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="IMPOSTER" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <meta property="og:title" content="IMPOSTER — Stealth Edition" />
     <meta property="og:description" content="Pass-and-play social deduction party game with 6 modes, stealth role cards, smart fairness dealing, mutator twists, secret ballots, and awards." />
     <meta property="og:type" content="website" />
@@ -13,5 +21,12 @@
   <body style="margin:0;background:#07080c;">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+        });
+      }
+    </script>
   </body>
 </html>

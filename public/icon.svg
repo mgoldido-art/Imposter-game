@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#07080c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="maskFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#20273b"/>
+      <stop offset="100%" stop-color="#111520"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="52%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed dark navy background (safe for Android maskable crops) -->
+  <rect width="512" height="512" fill="#07080c"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <!-- Sleek angular stealth domino mask centered inside maskable safe zone -->
+  <g transform="translate(256, 266)">
+    <path d="M -146 -44 L -68 -66 L 0 -38 L 68 -66 L 146 -44 L 128 24 L 68 58 L 22 36 L 0 18 L -22 36 L -68 58 L -128 24 Z"
+          fill="url(#maskFill)" stroke="url(#rim)" stroke-width="11" stroke-linejoin="round"/>
+    <!-- Left angular stealth eye -->
+    <polygon points="-96,-14 -32,-20 -44,8 -86,10" fill="#07080c" stroke="#22d3ee" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Right angular stealth eye -->
+    <polygon points="96,-14 32,-20 44,8 86,10" fill="#07080c" stroke="#818cf8" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Signature glowing dot above mask -->
+    <circle cx="0" cy="-98" r="12" fill="#6366f1"/>
+    <circle cx="0" cy="-98" r="22" fill="none" stroke="#6366f1" stroke-opacity="0.34" stroke-width="4"/>
+  </g>
+</svg>

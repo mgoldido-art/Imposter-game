@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "IMPOSTER — Stealth Edition",
+  "short_name": "IMPOSTER",
+  "description": "Pass-and-play social deduction party game with 6 modes, stealth role cards, smart fairness dealing, mutator twists, secret ballots, and awards.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080c",
+  "theme_color": "#07080c",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -4,9 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🎭%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="IMPOSTER">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <title>IMPOSTER — Stealth Edition</title>
 <style>
   :root {
@@ -229,9 +234,9 @@
   .vote-card:disabled { opacity: 0.3; cursor: not-allowed; }
   .reveal-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 8px; }
   #tension-stage { position: relative; cursor: pointer; }
-  #tension-stage::before { content: ""; position: absolute; width: 170px; height: 170px; border: 2px solid var(--accent); border-radius: 50%; animation: radar 1s ease-out infinite; pointer-events: none; }
-  @keyframes radar { from { transform: scale(0.45); opacity: 0.8; } to { transform: scale(1.35); opacity: 0; } }
-  .pulse-ring { width: 96px; height: 96px; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 44px; margin-bottom: 18px; animation: pulse 0.85s ease-in-out infinite alternate; }
+  @keyframes radar { from { transform: scale(0.55); opacity: 0.8; } to { transform: scale(1.35); opacity: 0; } }
+  .pulse-ring { position: relative; width: 96px; height: 96px; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 44px; margin-bottom: 18px; animation: pulse 0.85s ease-in-out infinite alternate; }
+  .pulse-ring::before { content: ""; position: absolute; inset: -37px; border: 2px solid var(--accent); border-radius: 50%; animation: radar 1s ease-out infinite; pointer-events: none; }
   @keyframes pulse { from { transform: scale(0.95); } to { transform: scale(1.06); } }
   .role-stamp { font-size: 25px; font-weight: 900; letter-spacing: 0.08em; padding: 8px 20px; border-radius: 14px; border: 2px solid var(--border); margin: 10px 0; animation: slam 0.4s var(--ease-spring); }
   @keyframes slam { 0% { transform: scale(1.85); opacity: 0; } 65% { transform: scale(0.96); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
@@ -276,6 +281,31 @@
   .muted-note { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
   .copy-buffer { position: fixed; top: 0; height: 1px; opacity: 0; pointer-events: none; }
 
+  /* v12.1 Polish: Install Button, Secret Ballot Handoff, Mayor Badge, Score Deltas & Edit Scores */
+  .icon-btn.install-btn { color: var(--cyan); border-color: rgba(34,211,238,0.28); background: rgba(34,211,238,0.08); }
+  .secret-handoff { padding: 26px 18px; }
+  .handoff-avatar { font-size: 56px; line-height: 1.1; margin: 10px 0 8px; }
+  .mayor-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45); color: #fcd34d; font-size: 12.5px; font-weight: 800; line-height: 1.2; }
+  .mayor-badge.is-out { opacity: 0.6; text-decoration: line-through; }
+  .autopsy-row.has-deltas { flex-direction: column; align-items: stretch; gap: 6px; }
+  .autopsy-row-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .autopsy-row-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .delta-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+  .delta-chip { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); }
+  .delta-chip.pos { color: #6ee7b7; border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.12); }
+  .delta-chip.neg { color: #fca5a5; border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.12); }
+  .delta-chip.zero { color: #fcd34d; border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.1); }
+  .score-edit-controls { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .score-step-btn { min-width: 40px; height: 40px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--card-elev); color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; touch-action: manipulation; font-variant-numeric: tabular-nums; }
+  .score-step-btn:active { transform: scale(0.94); }
+  .score-step-btn.minus { color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+  .score-step-btn.plus { color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
+  .score-val-inline { min-width: 44px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ios-step { display: flex; align-items: flex-start; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; font-size: 13.5px; line-height: 1.45; }
+  .ios-step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--text); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .tension-hint { margin-top: 12px; }
+  #tension-cancel-btn { margin-top: 22px; min-width: 148px; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   }
@@ -293,6 +323,7 @@
       </span>
     </button>
     <div class="topbar-actions">
+      <button type="button" class="icon-btn install-btn" id="btn-install" style="display:none;" onclick="triggerPWAInstall()" title="Install App" aria-label="Install App"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></button>
       <button type="button" class="icon-btn" onclick="openRulebookModal()" title="Rulebook" aria-label="Rulebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 115 2c-1.3 1-2 1.5-2 3M12 18h.01M12 2a10 10 0 100 20 10 10 0 000-20"/></svg></button>
       <button type="button" class="icon-btn" onclick="openAwardsModal()" title="Scoreboard &amp; Awards" aria-label="Scoreboard and Awards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v5M8 20h8"/></svg></button>
       <button type="button" class="icon-btn" id="btn-sound" onclick="toggleSound()" title="Mute/Sound" aria-label="Toggle Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 010 6"/></svg></button>
@@ -820,10 +851,17 @@
 
     <!-- Secret Ballot -->
     <div id="vote-secret-view" style="display:none;">
+      <div class="progress-dots" id="vote-dots"></div>
+      <div id="secret-handoff" class="section secret-handoff" style="display:none;text-align:center;">
+        <div class="pass-label">SECRET BALLOT · PRIVACY HANDOFF</div>
+        <div class="handoff-avatar" id="handoff-voter-avatar">🦊</div>
+        <div style="font-size:21px;font-weight:900;margin:4px 0 6px;" id="handoff-voter-prompt">Pass phone to Alex</div>
+        <div class="muted-note" style="margin-bottom:16px;">Wait until only they can see the screen before tapping ready.</div>
+        <button type="button" class="btn btn-primary btn-full" id="handoff-ready-btn" onclick="readySecretVoter()">I'm Alex — Ready</button>
+      </div>
       <div id="secret-vote-stage">
-        <div class="progress-dots" id="vote-dots"></div>
         <div class="section" style="text-align:center;">
-          <div class="pass-label">SECRET BALLOT · PASS TO</div>
+          <div class="pass-label">SECRET BALLOT · VOTING NOW</div>
           <div class="pass-player" id="secret-voter-name" style="font-size:22px;">🦊 Alex</div>
           <div class="muted-note" style="margin-top:4px;">Tap your suspect privately</div>
         </div>
@@ -856,7 +894,8 @@
       <div class="pulse-ring" id="tension-avatar">🦊</div>
       <div class="pass-label">THE TABLE HAS SPOKEN</div>
       <div style="font-size:22px;font-weight:800;margin-top:6px;" id="tension-name">Alex</div>
-      <div class="muted-note" style="margin-top:12px;">Unmasking role... (tap to skip)</div>
+      <div class="muted-note tension-hint" id="tension-hint">Unmasking role... (tap to skip)</div>
+      <button type="button" class="btn btn-secondary btn-sm" id="tension-cancel-btn" style="display:none;" onclick="event.stopPropagation();cancelPendingElimination()">✕ Cancel</button>
     </div>
 
     <div class="reveal-stage" id="result-stage" style="display:none;">
@@ -910,7 +949,10 @@
     </div>
 
     <div class="section">
-      <div class="section-title" style="margin-bottom:8px;">🎭 Roles &amp; Updated Scores</div>
+      <div class="section-head">
+        <span class="section-title">🎭 Roles &amp; Updated Scores</span>
+        <button type="button" class="btn btn-sm btn-secondary" id="autopsy-edit-scores-btn" onclick="toggleEditScores('autopsy')">Edit Scores</button>
+      </div>
       <div id="autopsy-roles-list"></div>
     </div>
 
@@ -1043,7 +1085,10 @@
     <div id="awards-scores">
       <div id="awards-cards"></div>
       <div class="section" style="padding:12px;">
-        <div class="section-title" style="margin-bottom:8px;">📊 Live Leaderboard</div>
+        <div class="section-head" style="margin-bottom:8px;">
+          <span class="section-title">📊 Live Leaderboard</span>
+          <button type="button" class="btn btn-sm btn-secondary" id="awards-edit-scores-btn" onclick="toggleEditScores('awards')">Edit Scores</button>
+        </div>
         <div id="awards-leaderboard"></div>
       </div>
     </div>
@@ -1135,6 +1180,21 @@
       <button type="button" class="rb-tab" data-tab="tips" onclick="renderRulebookTab('tips')">💡 Pro Tips</button>
     </div>
     <div id="rb-body"></div>
+  </div>
+</div>
+
+<!-- iOS Install Guide Modal -->
+<div class="modal-backdrop" id="modal-ios-install" onclick="if(event.target===this)closeModal('modal-ios-install')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <span class="modal-title">Install IMPOSTER</span>
+      <button type="button" class="icon-btn" onclick="closeModal('modal-ios-install')" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="muted-note" style="margin-bottom:12px;">Add IMPOSTER to your Home Screen to play fullscreen and offline.</div>
+    <div class="ios-step"><span class="ios-step-num">1</span><span>Tap the <strong>Share</strong> button in Safari's toolbar.</span></div>
+    <div class="ios-step"><span class="ios-step-num">2</span><span>Scroll down and choose <strong>Add to Home Screen</strong>.</span></div>
+    <div class="ios-step"><span class="ios-step-num">3</span><span>Tap <strong>Add</strong> in the top-right corner to launch it like an app.</span></div>
+    <button type="button" class="btn btn-primary btn-full" style="margin-top:6px;" onclick="closeModal('modal-ios-install')">Got it</button>
   </div>
 </div>
 
@@ -1604,6 +1664,9 @@ let lastAdvanceAt = 0;
 let wakeLockSentinel = null;
 let confettiRaf = null;
 let confettiCanvas = null;
+let editScoresAutopsy = false;
+let editScoresAwards = false;
+let deferredInstallPrompt = null;
 
 function loadState() {
   try {
@@ -2212,12 +2275,16 @@ function syncLobbyExtras() {
 }
 
 function claimMayor(id) {
-  if (!id || round.mayorClaimed) return;
+  if (!id || !round || round.mayorClaimed) return;
   round.mayorClaimed = true;
   const p = round.players.find(x => x.id === id);
-  showToast(round.special[id] === 'mayor' ? `🏛️ TRUE! ${p.name} is the Mayor. Count their vote twice.` : `❌ ${p.name} is bluffing. Not the Mayor!`);
-  const sel = document.querySelector('[aria-label="Claim Mayor"]');
-  if (sel) sel.remove();
+  if (round.special[id] === 'mayor') {
+    round.verifiedMayorId = id;
+    showToast(`🏛️ TRUE! ${p.name} is the Mayor. Count their vote twice.`);
+  } else {
+    showToast(`❌ ${p.name} is bluffing. Not the Mayor!`);
+  }
+  renderVoteHeader();
 }
 
 /* =========================================================================
@@ -2266,6 +2333,7 @@ function goHomeWithGuard() {
   } else {
     exitConfirmArmed = false;
     pendingIrlElimId = null;
+    if (round && !round.winner) refundRoundAllIns();
     round = null;
     showScreen('lobby');
     renderLobby();
@@ -2285,6 +2353,7 @@ function exitRoundWithGuard() {
   } else {
     exitConfirmArmed = false;
     pendingIrlElimId = null;
+    if (round && !round.winner) refundRoundAllIns();
     round = null;
     showScreen('lobby');
     renderLobby();
@@ -2620,7 +2689,7 @@ function renderBottomBar() {
     bar.style.display = 'flex';
     bar.innerHTML = `<button type="button" class="btn btn-primary flex-1" onclick="startVoting()">🗳️ Go to Vote</button>`;
   } else if (currentScreen === 'vote') {
-    if (state.settings.voting === 'secret' && round && !round.isTie && round.secretVoteIdx < round.aliveIds.length) {
+    if (state.settings.voting === 'secret' && round && !round.isTie && round.secretVoteIdx < round.aliveIds.length && round.secretVoteReady) {
       bar.style.display = 'flex';
       bar.innerHTML = `<button type="button" class="btn btn-primary flex-1" ${round.currentVotePick ? '' : 'disabled'} onclick="confirmSecretVote()">Confirm Vote &amp; Pass</button>`;
     } else {
@@ -2953,8 +3022,13 @@ function startRound(isVeto = false) {
     hasPeeked: false,
     questionRevealed: false,
     secretVoteIdx: 0,
+    secretVoteReady: false,
     secretVotes: {},
     committed: false,
+    allInUsedThisRound: [],
+    verifiedMayorId: null,
+    scoreDeltas: {},
+    elimFromIrl: false,
     currentVotePick: null,
     currentVoteAllIn: false,
     isTie: false,
@@ -2963,6 +3037,7 @@ function startRound(isVeto = false) {
     winner: null,
     winReason: ''
   };
+  editScoresAutopsy = false;
 
   const ask = round.variant === 'spy' ? 'Guess the location' : round.variant === 'scale' ? 'Guess the number, 1 to 10' : "Type Imposter's guess...";
   document.getElementById('steal-guess-input').placeholder = document.getElementById('snipe-input').placeholder = ask;
@@ -3403,15 +3478,28 @@ function resetDefenseTimer() {
 /* =========================================================================
    9. VOTING (IRL WITH CONFIRMATION & SECRET BALLOT)
    ========================================================================= */
+function renderVoteHeader() {
+  const o = document.getElementById('vote-out');
+  if (!o || !round) return;
+  o.className = 'chips';
+  let html = outChips();
+  if (round.verifiedMayorId) {
+    const m = round.players.find(p => p.id === round.verifiedMayorId);
+    if (m) {
+      const alive = round.aliveIds.includes(m.id);
+      html += `<span class="mayor-badge${alive ? '' : ' is-out'}">🏛️ Verified Mayor: ${esc(m.name)} (×2)${alive ? '' : ' · Out'}</span>`;
+    }
+  }
+  if (state.settings.voting !== 'secret' && round.aliveIds.some(i => round.special[i] === 'mayor') && !round.mayorClaimed) {
+    html += '<select class="setting-select" aria-label="Claim Mayor" style="margin-top:6px;" onchange="claimMayor(this.value)"><option value="">🏛️ Someone claims Mayor…</option>' + round.players.filter(p => round.aliveIds.includes(p.id)).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('') + '</select>';
+  }
+  o.innerHTML = html;
+}
+
 function startVoting() {
   stopTimer();
   round.isTie = false;
-  const o = document.getElementById('vote-out');
-  o.className = 'chips';
-  o.innerHTML = outChips();
-  if (state.settings.voting !== 'secret' && round.aliveIds.some(i => round.special[i] === 'mayor') && !round.mayorClaimed) {
-    o.innerHTML += '<select class="setting-select" aria-label="Claim Mayor" style="margin-top:6px;" onchange="claimMayor(this.value)"><option value="">🏛️ Someone claims Mayor…</option>' + round.players.filter(p => round.aliveIds.includes(p.id)).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('') + '</select>';
-  }
+  renderVoteHeader();
   showScreen('vote');
   playCue('vote');
   haptic([18, 28]);
@@ -3442,7 +3530,7 @@ function confirmIrlElimination() {
   closeModal('modal-confirm-elim');
   const id = pendingIrlElimId;
   pendingIrlElimId = null;
-  if (id) eliminatePlayer(id);
+  if (id) eliminatePlayer(id, true);
 }
 
 function handleNoImposterCall() {
@@ -3457,6 +3545,7 @@ function handleNoImposterCall() {
 
 function startSecretVoting() {
   round.secretVoteIdx = 0;
+  round.secretVoteReady = false;
   round.secretVotes = {};
   round.committed = false;
   round.currentVotePick = null;
@@ -3468,6 +3557,14 @@ function startSecretVoting() {
   renderSecretVoter(true);
 }
 
+function readySecretVoter() {
+  if (!round || round.secretVoteReady) return;
+  round.secretVoteReady = true;
+  playTone(460, 0.04);
+  haptic(12);
+  renderSecretVoter(true);
+}
+
 function renderSecretVoter(animate = false) {
   const voterId = round.aliveIds[round.secretVoteIdx];
   const voter = round.players.find(p => p.id === voterId);
@@ -3476,6 +3573,25 @@ function renderSecretVoter(animate = false) {
   document.getElementById('vote-dots').innerHTML = round.aliveIds.map((_, i) => `
     <span class="p-dot ${i < round.secretVoteIdx ? 'done' : i === round.secretVoteIdx ? 'curr' : ''}"></span>
   `).join('');
+
+  const handoffEl = document.getElementById('secret-handoff');
+  const stageEl = document.getElementById('secret-vote-stage');
+  const backBtn = document.getElementById('secret-back-btn');
+  if (backBtn) backBtn.style.display = (round.secretVoteIdx === 0 && !round.committed) ? 'inline-flex' : 'none';
+
+  if (!round.secretVoteReady) {
+    if (handoffEl) handoffEl.style.display = 'block';
+    if (stageEl) stageEl.style.display = 'none';
+    document.getElementById('handoff-voter-avatar').textContent = voter.avatar;
+    document.getElementById('handoff-voter-prompt').textContent = `Pass phone to ${voter.name}`;
+    document.getElementById('handoff-ready-btn').textContent = `I'm ${voter.name} — Ready`;
+    renderBottomBar();
+    if (animate && handoffEl) triggerSwapAnim(handoffEl);
+    return;
+  }
+
+  if (handoffEl) handoffEl.style.display = 'none';
+  if (stageEl) stageEl.style.display = 'block';
   document.getElementById('secret-voter-name').textContent = `${voter.avatar} ${voter.name}`;
 
   live('vote-secret-grid').innerHTML = round.players
@@ -3487,17 +3603,15 @@ function renderSecretVoter(animate = false) {
       </button>
     `).join('') + ((state.settings.chaosEvents || round.mode === 'chaos') ? `<button type="button" class="vote-card ${round.currentVotePick === 'skip' ? 'selected' : ''}" onclick="pickSecretTarget('skip')"><strong>👻 Call: Zero Imposters</strong></button>` : '');
 
+  // Keep All-In visible for every eligible player (Stealth parity); anti-farming is enforced in finishRound scoring
   const showAllIn = state.settings.allIn && storeVoter && !storeVoter.allInUsed;
   document.getElementById('allin-container').style.display = showAllIn ? 'block' : 'none';
   const ab = document.getElementById('allin-btn');
   ab.classList.toggle('btn-amber', round.currentVoteAllIn);
   ab.classList.toggle('btn-secondary', !round.currentVoteAllIn);
 
-  const backBtn = document.getElementById('secret-back-btn');
-  if (backBtn) backBtn.style.display = (round.secretVoteIdx === 0 && !round.committed) ? 'inline-flex' : 'none';
-
   renderBottomBar();
-  if (animate) triggerSwapAnim(document.getElementById('secret-vote-stage'));
+  if (animate) triggerSwapAnim(stageEl);
 }
 
 function pickSecretTarget(id) {
@@ -3513,7 +3627,7 @@ function toggleAllInVote() {
 }
 
 function confirmSecretVote() {
-  if (!round || !round.currentVotePick) return;
+  if (!round || !round.secretVoteReady || !round.currentVotePick) return;
   const now = performance.now();
   if (now - lastAdvanceAt < 300) return;
   lastAdvanceAt = now;
@@ -3522,6 +3636,7 @@ function confirmSecretVote() {
   round.secretVotes[voterId] = { targetId: round.currentVotePick, allIn: round.currentVoteAllIn };
   round.currentVotePick = null;
   round.currentVoteAllIn = false;
+  round.secretVoteReady = false;
   round.secretVoteIdx++;
   playTone(520, 0.06);
   haptic(15);
@@ -3537,10 +3652,24 @@ function commitVotes() {
   if (round.committed || !Object.keys(round.secretVotes).length) return;
   round.committed = true;
   round.voteLog = (round.voteLog || []).concat({ ...round.secretVotes });
+  round.allInUsedThisRound = round.allInUsedThisRound || [];
   Object.entries(round.secretVotes).forEach(([id, v]) => {
     const sp = state.players.find(p => p.id === id);
-    if (sp && v.allIn) sp.allInUsed = true;
+    if (sp && v.allIn && !sp.allInUsed) {
+      sp.allInUsed = true;
+      if (!round.allInUsedThisRound.includes(id)) round.allInUsedThisRound.push(id);
+    }
   });
+}
+
+function refundRoundAllIns() {
+  if (!round || !round.allInUsedThisRound || !round.allInUsedThisRound.length) return;
+  round.allInUsedThisRound.forEach(id => {
+    const sp = state.players.find(p => p.id === id);
+    if (sp) sp.allInUsed = false;
+  });
+  round.allInUsedThisRound = [];
+  saveState();
 }
 
 function tallySecretVotes() {
@@ -3575,24 +3704,43 @@ function tallySecretVotes() {
 /* =========================================================================
    10. DRAMATIC REVEAL, LAST CHANCE STEAL & AUTOPSY
    ========================================================================= */
-function eliminatePlayer(id) {
+function eliminatePlayer(id, fromIrl = false) {
   if (!round || round.eliminatedId || round.winner) return;
   const p = round.players.find(x => x.id === id);
   if (!p) return;
   commitVotes();
   round.eliminatedId = id;
+  round.elimFromIrl = !!fromIrl;
   showScreen('outcome');
   document.getElementById('tension-stage').style.display = 'flex';
   document.getElementById('result-stage').style.display = 'none';
   document.getElementById('tension-avatar').textContent = p.avatar;
   document.getElementById('tension-name').textContent = p.name;
+  const hint = document.getElementById('tension-hint');
+  if (hint) hint.textContent = round.elimFromIrl ? 'Unmasking role... (tap to skip, or cancel below)' : 'Unmasking role... (tap to skip)';
+  const cancelBtn = document.getElementById('tension-cancel-btn');
+  if (cancelBtn) cancelBtn.style.display = round.elimFromIrl ? 'inline-flex' : 'none';
   SFX.heartbeat();
   haptic([30, 50, 30]);
-  tensionTimeout = setTimeout(showEliminationResult, 1500);
+  tensionTimeout = setTimeout(showEliminationResult, round.elimFromIrl ? 3000 : 1500);
+}
+
+function cancelPendingElimination() {
+  if (!round || round.winner || !round.elimFromIrl) return;
+  clearTimeout(tensionTimeout);
+  tensionTimeout = null;
+  round.eliminatedId = null;
+  round.elimFromIrl = false;
+  const cancelBtn = document.getElementById('tension-cancel-btn');
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  showScreen('vote');
+  showToast('Elimination cancelled — no role revealed.');
 }
 
 function skipTension() {
   clearTimeout(tensionTimeout);
+  const cancelBtn = document.getElementById('tension-cancel-btn');
+  if (cancelBtn) cancelBtn.style.display = 'none';
   showEliminationResult();
 }
 
@@ -3728,7 +3876,7 @@ function resolveSteal(stole) {
 }
 
 function continueMultiRound() {
-  Object.assign(round, { eliminatedId: null, secretVotes: {}, secretVoteIdx: 0, committed: false, isTie: false, tiedIds: [], currentVotePick: null, currentVoteAllIn: false, spoke: [] });
+  Object.assign(round, { eliminatedId: null, elimFromIrl: false, secretVotes: {}, secretVoteIdx: 0, secretVoteReady: false, committed: false, isTie: false, tiedIds: [], currentVotePick: null, currentVoteAllIn: false, spoke: [] });
   enterDiscussion();
 }
 
@@ -3741,6 +3889,14 @@ function finishRound(winner, reason = '') {
   if (round.chaosEvent === 'all_imposters' && winner !== 'aborted') { winner = 'chaos_draw'; reason = 'No Civilians this round, so nobody scores and streaks stay as they were.'; }
   round.winner = winner;
   round.winReason = reason;
+  round.scoreDeltas = {};
+  const addDelta = (pid, delta, label) => {
+    round.scoreDeltas[pid] = round.scoreDeltas[pid] || [];
+    round.scoreDeltas[pid].push({ delta, label });
+  };
+  const isImpTeam = id => ['imposter', 'undercover', 'accomplice'].includes(round.roles[id]);
+
+  if (winner === 'chaos_draw' || winner === 'aborted') refundRoundAllIns();
   if (winner !== 'aborted') state.roundsPlayed++;
   if (winner === 'civilians') playCue('civiliansWin');
   else if (winner === 'imposters') playCue('impostersWin');
@@ -3754,24 +3910,35 @@ function finishRound(winner, reason = '') {
     const role = round.roles[rp.id];
     const isImp = role === 'imposter' || role === 'undercover';
 
-    if (winner === 'civilians' && role === 'civilian') sp.score += 1;
+    if (winner === 'civilians' && role === 'civilian') {
+      sp.score += 1;
+      addDelta(rp.id, 1, 'Civilian');
+    }
     if (winner === 'imposters' && isImp) {
       sp.score += 2;
       sp.impWins++;
       sp.streak++;
+      addDelta(rp.id, 2, role === 'undercover' ? 'Undercover' : 'Imposter');
     } else if (isImp) {
       sp.streak = 0;
     }
     if (winner === 'jester' && role === 'jester') {
       sp.score += 3;
       sp.jesterWins = (sp.jesterWins || 0) + 1;
+      addDelta(rp.id, 3, 'Jester');
     }
 
     const sr = round.special[rp.id];
-    if (winner === 'imposters' && sr === 'accomplice') sp.score += 2;
+    if (winner === 'imposters' && sr === 'accomplice') {
+      sp.score += 2;
+      addDelta(rp.id, 2, 'Accomplice');
+    }
     if (winner === 'civilians' && sr === 'mayor') sp.mayorWins = (sp.mayorWins || 0) + 1;
     if (winner === 'civilians' && sr === 'detective') sp.detectiveWins = (sp.detectiveWins || 0) + 1;
-    if (round.quest && round.quest.id === rp.id && round.aliveIds.includes(rp.id) && round.eliminatedId !== rp.id) sp.score += 1;
+    if (round.quest && round.quest.id === rp.id && round.aliveIds.includes(rp.id) && round.eliminatedId !== rp.id) {
+      sp.score += 1;
+      addDelta(rp.id, 1, 'Quest');
+    }
 
     (round.voteLog || []).forEach(log => {
       const vote = log[rp.id];
@@ -3779,13 +3946,26 @@ function finishRound(winner, reason = '') {
         sp.votesCast++;
         const votedImp = (vote.targetId === 'skip' && round.chaosEvent === 'zero_imposters') || round.roles[vote.targetId] === 'imposter' || round.roles[vote.targetId] === 'undercover';
         if (votedImp) sp.caughtImps++;
-        if (vote.allIn) sp.score += votedImp ? 2 : -1;
+        if (vote.allIn) {
+          const teammateAllIn = isImpTeam(rp.id) && vote.targetId !== 'skip' && isImpTeam(vote.targetId);
+          if (teammateAllIn) {
+            addDelta(rp.id, 0, 'All-In (teammate)');
+          } else {
+            const pts = votedImp ? 2 : -1;
+            sp.score += pts;
+            addDelta(rp.id, pts, 'All-In');
+          }
+        }
       }
     });
   });
 
   if (round.snipeHit && winner === 'imposters') {
-    state.players.filter(p => round.impIds.includes(p.id)).forEach(p => { p.score += 1; p.snipeWins = (p.snipeWins || 0) + 1; });
+    state.players.filter(p => round.impIds.includes(p.id)).forEach(p => {
+      p.score += 1;
+      p.snipeWins = (p.snipeWins || 0) + 1;
+      addDelta(p.id, 1, 'Snipe');
+    });
   }
   state.history = [{
     n: state.roundsPlayed,
@@ -3798,6 +3978,26 @@ function finishRound(winner, reason = '') {
   renderAutopsy();
   showScreen('autopsy');
   if (['civilians', 'imposters', 'jester'].includes(winner)) confetti();
+}
+
+function toggleEditScores(where) {
+  if (where === 'autopsy') {
+    editScoresAutopsy = !editScoresAutopsy;
+    renderAutopsy();
+  } else {
+    editScoresAwards = !editScoresAwards;
+    renderAwardsLeaderboard();
+  }
+}
+
+function adjustPlayerScore(id, delta) {
+  const sp = state.players.find(p => p.id === id);
+  if (!sp) return;
+  sp.score = (sp.score || 0) + delta;
+  saveState();
+  playTone(delta > 0 ? 540 : 340, 0.04);
+  if (currentScreen === 'autopsy' && round) renderAutopsy();
+  if (document.getElementById('modal-awards').classList.contains('open')) renderAwardsLeaderboard();
 }
 
 function currentBanishInfo() {
@@ -3844,13 +4044,27 @@ function renderAutopsy() {
       <div class="autopsy-row"><span>Subtle Hint</span><span>${esc(round.content.h)}</span></div>`;
   }
 
+  const editBtn = document.getElementById('autopsy-edit-scores-btn');
+  if (editBtn) {
+    editBtn.textContent = editScoresAutopsy ? 'Done' : 'Edit Scores';
+    editBtn.classList.toggle('btn-primary', editScoresAutopsy);
+    editBtn.classList.toggle('btn-secondary', !editScoresAutopsy);
+  }
+
   document.getElementById('autopsy-roles-list').innerHTML = round.players.map(rp => {
     const sp = state.players.find(x => x.id === rp.id);
     const role = round.roles[rp.id];
     const tag = role === 'imposter' ? '🎭 Imposter' : role === 'undercover' ? '🕵️ Undercover' : role === 'jester' ? '🃏 Jester' : role === 'accomplice' ? '🐍 Accomplice' : '🛡️ Civilian';
     const badges = [round.special[rp.id] === 'mayor' ? '🏛️ Mayor' : '', round.special[rp.id] === 'detective' ? '🔍 Detective' : '', round.quest && round.quest.id === rp.id ? '🤫 Quest' : ''].filter(Boolean).map(t => `<small class="role-badge">${t}</small>`).join('');
     const sc = sp ? sp.score : 0;
-    return `<div class="autopsy-row"><span>${rp.avatar} ${esc(rp.name)}${badges}</span><span>${tag} · <b>${sc} pt${Math.abs(sc) === 1 ? '' : 's'}</b></span></div>`;
+    const deltas = (round.scoreDeltas && round.scoreDeltas[rp.id]) || [];
+    const deltaHtml = deltas.length
+      ? `<div class="delta-chips">${deltas.map(d => `<span class="delta-chip ${d.delta > 0 ? 'pos' : d.delta < 0 ? 'neg' : 'zero'}">${d.delta > 0 ? '+' : ''}${d.delta} ${esc(d.label)}</span>`).join('')}</div>`
+      : '';
+    const rightHtml = editScoresAutopsy
+      ? `<span class="score-edit-controls"><button type="button" class="score-step-btn minus" onclick="adjustPlayerScore('${rp.id}',-1)" aria-label="Subtract 1 from ${esc(rp.name)}">−1</button><span class="score-val-inline">${sc}</span><button type="button" class="score-step-btn plus" onclick="adjustPlayerScore('${rp.id}',1)" aria-label="Add 1 to ${esc(rp.name)}">+1</button></span>`
+      : `<span class="autopsy-row-right">${tag} · <b>${sc} pt${Math.abs(sc) === 1 ? '' : 's'}</b></span>`;
+    return `<div class="autopsy-row has-deltas"><div class="autopsy-row-main"><span>${rp.avatar} ${esc(rp.name)}${badges}</span>${rightHtml}</div>${deltaHtml}</div>`;
   }).join('');
 
   const votesSec = document.getElementById('autopsy-votes-section');
@@ -3876,8 +4090,25 @@ function banishCurrentWord() {
 /* =========================================================================
    11. AWARDS, SQUADS, CUSTOM PACKS & BANISHED
    ========================================================================= */
+function renderAwardsLeaderboard() {
+  const editBtn = document.getElementById('awards-edit-scores-btn');
+  if (editBtn) {
+    editBtn.textContent = editScoresAwards ? 'Done' : 'Edit Scores';
+    editBtn.classList.toggle('btn-primary', editScoresAwards);
+    editBtn.classList.toggle('btn-secondary', !editScoresAwards);
+  }
+  const ps = [...state.players].sort((a, b) => b.score - a.score);
+  document.getElementById('awards-leaderboard').innerHTML = ps.map((p, i) => {
+    const right = editScoresAwards
+      ? `<span class="score-edit-controls"><button type="button" class="score-step-btn minus" onclick="adjustPlayerScore('${p.id}',-1)" aria-label="Subtract 1 from ${esc(p.name)}">−1</button><span class="score-val-inline">${p.score}</span><button type="button" class="score-step-btn plus" onclick="adjustPlayerScore('${p.id}',1)" aria-label="Add 1 to ${esc(p.name)}">+1</button></span>`
+      : `<strong>${p.score} pts</strong>`;
+    return `<div class="autopsy-row"><span>#${i + 1} ${p.avatar} ${esc(p.name)}</span>${right}</div>`;
+  }).join('');
+}
+
 function openAwardsModal() {
   resetScoreArmed = false;
+  editScoresAwards = false;
   clearTimeout(resetScoreTimer);
   document.getElementById('reset-scores-btn').textContent = 'Reset Session Scores';
   document.getElementById('awards-round-count').textContent = `${state.roundsPlayed} round${state.roundsPlayed === 1 ? '' : 's'} played`;
@@ -3900,12 +4131,7 @@ function openAwardsModal() {
     ? cards.map(c => `<div class="award-card"><div class="award-icon">${c.icon}</div><div><div class="pass-label">${c.title}</div><div style="font-weight:800;font-size:16px;">${esc(c.name)}</div><div class="muted-note">${c.sub}</div></div></div>`).join('')
     : `<div class="section muted-note" style="text-align:center;">Play a few rounds to unlock Night Awards!</div>`;
 
-  document.getElementById('awards-leaderboard').innerHTML = [...ps].sort((a, b) => b.score - a.score).map((p, i) => `
-    <div class="autopsy-row">
-      <span>#${i + 1} ${p.avatar} ${esc(p.name)}</span>
-      <strong>${p.score} pts</strong>
-    </div>
-  `).join('');
+  renderAwardsLeaderboard();
 
   awardsTab(false);
   openModal('modal-awards');
@@ -4173,6 +4399,68 @@ function renderRulebookTab(tab) {
   body.innerHTML = (tabs[tab] || tabs.teach) + (tab === 'scoring' ? '<div class="help-opt-card"><strong>Imposter Snipe:</strong> a hit is +3 total (+2 win, +1 clutch). A miss gives Civilians the round.</div>' : tab === 'teach' || !tabs[tab] ? '<div class="help-opt-card"><strong>Spy Locations:</strong> find the place while playing a role. <strong>Secret Scale:</strong> give an example matching a hidden 1–10 target. <strong>Smart Deal:</strong> roles scale with player count and favour people who have waited longest. Mayor votes count twice; Detective gets a true lead; Accomplice knows the Imposter and wins with them (+2); a Side-Quest pays +1 if you survive. <strong>Mayor claim:</strong> one player per round can be publicly checked.</div>' : '');
 }
 
+function isStandaloneMode() {
+  try {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function isIOSSafari() {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS/.test(ua);
+}
+
+function initPWAInstall() {
+  const btn = document.getElementById('btn-install');
+  if (!btn) return;
+  if (isStandaloneMode()) {
+    btn.style.display = 'none';
+    return;
+  }
+  if (isIOSSafari()) {
+    btn.style.display = 'inline-flex';
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (!isStandaloneMode()) btn.style.display = 'inline-flex';
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    btn.style.display = 'none';
+    closeModal('modal-ios-install');
+    showToast('IMPOSTER installed! Ready offline.', 'ok');
+  });
+  try {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function triggerPWAInstall() {
+  if (deferredInstallPrompt) {
+    const promptEvt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    promptEvt.prompt();
+    promptEvt.userChoice.then((choice) => {
+      const btn = document.getElementById('btn-install');
+      if (choice && choice.outcome === 'accepted' && btn) {
+        btn.style.display = 'none';
+      }
+    }).catch(() => {});
+    return;
+  }
+  if (isIOSSafari()) {
+    openModal('modal-ios-install');
+    return;
+  }
+  showToast('Use your browser menu → Add to Home Screen.');
+}
+
 window.onload = function () {
   loadState();
   const bindHold = (id, callback) => {
@@ -4186,6 +4474,7 @@ window.onload = function () {
     }
   });
   bindHold('recheck-card');
+  initPWAInstall();
   renderLobby();
 };
 </script>
